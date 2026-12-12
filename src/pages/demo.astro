@@ -1,0 +1,572 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const demoApiUrl = (
+  import.meta.env.PUBLIC_DEMO_API_URL || "https://demo-api.fynncloud.ch"
+).replace(/\/+$/, "");
+---
+
+<Layout
+  title="Demo - FynnCloud"
+  description="Try FynnCloud live in a temporary 15-minute instance. No sign-up required."
+>
+  <section
+    class="w-full bg-zinc-950 text-white py-24 sm:py-32"
+    data-header-theme="dark"
+  >
+    <div
+      id="demo-launcher"
+      data-api-url={demoApiUrl}
+      class="w-full max-w-xl mx-auto px-6"
+    >
+      <!-- Idle View -->
+      <div id="view-idle" class="text-center">
+        <h1
+          class="text-4xl sm:text-5xl font-bold tracking-tight text-white leading-tight text-balance"
+        >
+          Try FynnCloud.
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-zinc-400 leading-relaxed text-pretty">
+          Spin up a temporary instance for 15 minutes with sample files, Talk,
+          and the App Store ready to go. Everything gets wiped automatically
+          when the timer runs out.
+        </p>
+
+        <div class="mt-9 flex flex-col items-center gap-3">
+          <button
+            id="launch-btn"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed px-6 py-3 text-sm font-semibold text-white transition duration-150 active:scale-99 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+          >
+            <span>Start Demo</span>
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.25"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"></path>
+            </svg>
+          </button>
+          <p id="capacity-hint" class="text-xs text-zinc-500">
+            No account needed. Takes about 15 seconds.
+          </p>
+        </div>
+      </div>
+
+      <!-- Provisioning View -->
+      <div
+        id="view-provisioning"
+        class="hidden rounded-2xl border border-zinc-800 bg-zinc-950 p-7 sm:p-9 space-y-6"
+      >
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl font-bold tracking-tight text-white">
+              Starting your demo...
+            </h1>
+            <p
+              id="provisioning-message"
+              role="status"
+              class="text-sm text-zinc-400 mt-1"
+            >
+              Setting things up...
+            </p>
+          </div>
+          <div
+            aria-hidden="true"
+            class="h-4 w-4 rounded-full border-2 border-zinc-700 border-t-blue-500 motion-safe:animate-spin shrink-0"
+          ></div>
+        </div>
+
+        <ol class="space-y-3 border-t border-zinc-800/80 pt-5 text-sm">
+          <li data-step="challenge" class="flex items-center gap-3 text-zinc-500">
+            <span class="step-dot h-1.5 w-1.5 rounded-full bg-zinc-700 shrink-0"></span>
+            <span>Creating instance</span>
+          </li>
+          <li data-step="starting" class="flex items-center gap-3 text-zinc-500">
+            <span class="step-dot h-1.5 w-1.5 rounded-full bg-zinc-700 shrink-0"></span>
+            <span>Starting FynnCloud</span>
+          </li>
+          <li data-step="seeding" class="flex items-center gap-3 text-zinc-500">
+            <span class="step-dot h-1.5 w-1.5 rounded-full bg-zinc-700 shrink-0"></span>
+            <span>Adding sample files</span>
+          </li>
+          <li data-step="installing_apps" class="flex items-center gap-3 text-zinc-500">
+            <span class="step-dot h-1.5 w-1.5 rounded-full bg-zinc-700 shrink-0"></span>
+            <span>Installing Talk</span>
+          </li>
+        </ol>
+
+        <div class="flex items-center justify-between border-t border-zinc-800/80 pt-4 text-xs">
+          <span class="text-zinc-500">URL</span>
+          <code id="provisioning-host" class="font-mono text-zinc-300">...</code>
+        </div>
+      </div>
+
+      <!-- Ready View -->
+      <div
+        id="view-ready"
+        class="hidden rounded-2xl border border-zinc-800 bg-zinc-950 p-7 sm:p-9 space-y-6"
+      >
+        <div class="flex items-baseline justify-between gap-4">
+          <div>
+            <h1 class="text-xl font-bold tracking-tight text-white">
+              Your demo is ready
+            </h1>
+            <p class="text-sm text-zinc-400 mt-1">
+              Open it below to sign in right away, or copy the login to test the native apps.
+            </p>
+          </div>
+          <div class="text-right shrink-0">
+            <time
+              id="ready-countdown"
+              class="text-2xl font-bold tabular-nums tracking-tight text-white"
+              >15:00</time
+            >
+            <div class="text-xs text-zinc-500">left</div>
+          </div>
+        </div>
+
+        <dl class="divide-y divide-zinc-800/80 border-y border-zinc-800/80 text-sm">
+          <div class="flex items-center justify-between gap-4 py-3">
+            <dt class="text-zinc-500 shrink-0">URL</dt>
+            <dd class="flex items-center gap-2 min-w-0">
+              <code id="demo-url-value" class="font-mono text-xs text-zinc-200 truncate">...</code>
+              <span class="copy-wrap relative inline-flex items-center shrink-0">
+                <button
+                  type="button"
+                  class="copy-btn inline-flex min-h-7 min-w-7 items-center justify-center rounded-md text-zinc-400 hover:text-white hover:bg-zinc-900 focus-visible:outline-2 focus-visible:outline-blue-500"
+                  command="--copy"
+                  commandfor="demo-url-value"
+                  aria-label="Copy server URL"
+                >
+                  <svg class="icon-copy w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <svg class="icon-check hidden w-3.5 h-3.5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                  </svg>
+                </button>
+                <span class="copy-tip pointer-events-none absolute -top-7 right-0 rounded bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-100 opacity-0 transition-opacity" role="status"></span>
+              </span>
+            </dd>
+          </div>
+
+          <div class="flex items-center justify-between gap-4 py-3">
+            <dt class="text-zinc-500 shrink-0">Username</dt>
+            <dd class="flex items-center gap-2">
+              <code id="demo-user-value" class="font-mono text-xs text-zinc-200">demo</code>
+              <span class="copy-wrap relative inline-flex items-center shrink-0">
+                <button
+                  type="button"
+                  class="copy-btn inline-flex min-h-7 min-w-7 items-center justify-center rounded-md text-zinc-400 hover:text-white hover:bg-zinc-900 focus-visible:outline-2 focus-visible:outline-blue-500"
+                  command="--copy"
+                  commandfor="demo-user-value"
+                  aria-label="Copy username"
+                >
+                  <svg class="icon-copy w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <svg class="icon-check hidden w-3.5 h-3.5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                  </svg>
+                </button>
+                <span class="copy-tip pointer-events-none absolute -top-7 right-0 rounded bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-100 opacity-0 transition-opacity" role="status"></span>
+              </span>
+            </dd>
+          </div>
+
+          <div class="flex items-center justify-between gap-4 py-3">
+            <dt class="text-zinc-500 shrink-0">Password</dt>
+            <dd class="flex items-center gap-2 min-w-0">
+              <code id="demo-pass-value" class="font-mono text-xs text-zinc-200 truncate">...</code>
+              <span class="copy-wrap relative inline-flex items-center shrink-0">
+                <button
+                  type="button"
+                  class="copy-btn inline-flex min-h-7 min-w-7 items-center justify-center rounded-md text-zinc-400 hover:text-white hover:bg-zinc-900 focus-visible:outline-2 focus-visible:outline-blue-500"
+                  command="--copy"
+                  commandfor="demo-pass-value"
+                  aria-label="Copy password"
+                >
+                  <svg class="icon-copy w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <svg class="icon-check hidden w-3.5 h-3.5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                  </svg>
+                </button>
+                <span class="copy-tip pointer-events-none absolute -top-7 right-0 rounded bg-zinc-800 px-2 py-0.5 text-[10px] font-medium text-zinc-100 opacity-0 transition-opacity" role="status"></span>
+              </span>
+            </dd>
+          </div>
+        </dl>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <a
+            id="open-demo-link"
+            href="#"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-500 px-5 py-2.5 text-sm font-semibold text-white transition duration-150"
+          >
+            <span>Open FynnCloud</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"></path>
+            </svg>
+          </a>
+          <button
+            id="stop-demo-btn"
+            type="button"
+            class="text-xs font-medium text-zinc-500 hover:text-zinc-300 transition-colors"
+          >
+            Delete instance
+          </button>
+        </div>
+      </div>
+
+      <!-- Error Box -->
+      <div
+        id="error-box"
+        role="alert"
+        class="hidden mt-5 rounded-lg border border-red-500/30 bg-red-950/40 px-4 py-3 text-xs text-red-200 text-center"
+      ></div>
+    </div>
+  </section>
+
+  <style>
+    .copy-btn[data-copied] .icon-copy {
+      display: none;
+    }
+    .copy-btn[data-copied] .icon-check {
+      display: block;
+    }
+    .copy-btn[data-copied] + .copy-tip,
+    .copy-btn[data-failed] + .copy-tip {
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .copy-tip {
+        transition: opacity 0.1s linear;
+      }
+    }
+  </style>
+
+  <script is:inline>
+    (() => {
+      const root = document.getElementById("demo-launcher");
+      if (!root) return;
+      const apiBase = root.dataset.apiUrl;
+
+      const capacityHint = document.getElementById("capacity-hint");
+      const viewIdle = document.getElementById("view-idle");
+      const viewProvisioning = document.getElementById("view-provisioning");
+      const viewReady = document.getElementById("view-ready");
+      const launchBtn = document.getElementById("launch-btn");
+      const stopBtn = document.getElementById("stop-demo-btn");
+      const openLink = document.getElementById("open-demo-link");
+      const provisioningMsg = document.getElementById("provisioning-message");
+      const provisioningHost = document.getElementById("provisioning-host");
+      const readyCountdown = document.getElementById("ready-countdown");
+      const urlValue = document.getElementById("demo-url-value");
+      const userValue = document.getElementById("demo-user-value");
+      const passValue = document.getElementById("demo-pass-value");
+      const errorBox = document.getElementById("error-box");
+
+      let activeSession = null;
+      let pollTimer = null;
+      let countdownTimer = null;
+      let powDifficulty = 18;
+
+      const copyTimers = new WeakMap();
+      let lastCopyAnnouncement = "";
+
+      function reportCopy(button, ok) {
+        const tip = button.nextElementSibling;
+        clearTimeout(copyTimers.get(button));
+        button.removeAttribute("data-copied");
+        button.removeAttribute("data-failed");
+        let message = ok ? "Copied" : "Copy failed";
+        if (message === lastCopyAnnouncement) message += "\u00A0";
+        lastCopyAnnouncement = message;
+        if (tip) tip.textContent = "";
+        void button.offsetWidth;
+        button.setAttribute(ok ? "data-copied" : "data-failed", "");
+        requestAnimationFrame(() => {
+          if (tip) tip.textContent = message;
+        });
+        copyTimers.set(
+          button,
+          setTimeout(() => {
+            button.removeAttribute("data-copied");
+            button.removeAttribute("data-failed");
+            if (tip) tip.textContent = "";
+          }, 2000),
+        );
+      }
+
+      async function copyTarget(button, target) {
+        const text = target.innerText.trim();
+        if (!text || text === "...") return;
+        try {
+          await navigator.clipboard.writeText(text);
+          reportCopy(button, true);
+        } catch {
+          reportCopy(button, false);
+        }
+      }
+
+      document.addEventListener(
+        "command",
+        (event) => {
+          if (event.command === "--copy" && event.source && event.target) {
+            copyTarget(event.source, event.target);
+          }
+        },
+        true,
+      );
+
+      if (!("CommandEvent" in window)) {
+        document.addEventListener("click", (event) => {
+          if (event.defaultPrevented) return;
+          const btn = event.target.closest('button[command="--copy"]');
+          if (!btn) return;
+          const target = document.getElementById(
+            btn.getAttribute("commandfor") || "",
+          );
+          if (target) copyTarget(btn, target);
+        });
+      }
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.classList.remove("hidden");
+      }
+
+      function clearError() {
+        errorBox.textContent = "";
+        errorBox.classList.add("hidden");
+      }
+
+      function showView(name) {
+        viewIdle.classList.toggle("hidden", name !== "idle");
+        viewProvisioning.classList.toggle("hidden", name !== "provisioning");
+        viewReady.classList.toggle("hidden", name !== "ready");
+      }
+
+      const stepOrder = ["challenge", "starting", "seeding", "installing_apps"];
+      function highlightStep(activeKey) {
+        const activeIdx = stepOrder.indexOf(activeKey);
+        stepOrder.forEach((key, idx) => {
+          const li = viewProvisioning.querySelector(`[data-step="${key}"]`);
+          if (!li) return;
+          const dot = li.querySelector(".step-dot");
+          if (idx < activeIdx) {
+            li.className = "flex items-center gap-3 text-zinc-300";
+            dot.className = "step-dot h-1.5 w-1.5 rounded-full bg-blue-500 shrink-0";
+          } else if (idx === activeIdx) {
+            li.className = "flex items-center gap-3 text-white font-medium";
+            dot.className = "step-dot h-1.5 w-1.5 rounded-full bg-blue-400 motion-safe:animate-pulse shrink-0";
+          } else {
+            li.className = "flex items-center gap-3 text-zinc-600";
+            dot.className = "step-dot h-1.5 w-1.5 rounded-full bg-zinc-700 shrink-0";
+          }
+        });
+      }
+
+      function hasLeadingZeroBits(bytes, bits) {
+        let remaining = bits;
+        for (let i = 0; i < bytes.length; i++) {
+          if (remaining >= 8) {
+            if (bytes[i] !== 0) return false;
+            remaining -= 8;
+          } else {
+            const mask = (0xff << (8 - remaining)) & 0xff;
+            return (bytes[i] & mask) === 0;
+          }
+          if (remaining === 0) return true;
+        }
+        return remaining === 0;
+      }
+
+      async function solveChallenge(challenge) {
+        const encoder = new TextEncoder();
+        let nonce = 0;
+        while (true) {
+          const buf = await crypto.subtle.digest(
+            "SHA-256",
+            encoder.encode(`${challenge.salt}:${nonce}`),
+          );
+          if (hasLeadingZeroBits(new Uint8Array(buf), challenge.difficulty)) {
+            return {
+              salt: challenge.salt,
+              difficulty: challenge.difficulty,
+              expiresAt: challenge.expiresAt,
+              signature: challenge.signature,
+              nonce: String(nonce),
+            };
+          }
+          nonce++;
+          if (nonce % 500 === 0) {
+            await new Promise((r) => setTimeout(r, 0));
+          }
+        }
+      }
+
+      function formatDigital(totalSeconds) {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        try {
+          if (typeof Intl.DurationFormat === "function") {
+            return new Intl.DurationFormat(undefined, {
+              style: "digital",
+              minutes: "2-digit",
+              seconds: "2-digit",
+            }).format({ minutes: mins, seconds: secs });
+          }
+        } catch {}
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function startCountdown(expiresAtISO) {
+        clearInterval(countdownTimer);
+        const targetMs = Date.parse(expiresAtISO);
+        const tick = () => {
+          const secs = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+          readyCountdown.textContent = formatDigital(secs);
+          readyCountdown.setAttribute("datetime", `PT${secs}S`);
+          if (secs <= 0) {
+            clearInterval(countdownTimer);
+            showError("Session expired. Refresh the page to start a new demo.");
+          }
+        };
+        tick();
+        countdownTimer = setInterval(tick, 1000);
+      }
+
+      async function loadCapacity() {
+        try {
+          const res = await fetch(`${apiBase}/api/status`);
+          if (!res.ok) return;
+          const data = await res.json();
+          powDifficulty = data.powDifficulty ?? 18;
+          const free = Math.max(0, data.maxSessions - data.activeSessions);
+          if (free <= 0) {
+            launchBtn.disabled = true;
+            capacityHint.textContent = "All demo slots are busy right now. Try again in a few minutes.";
+          }
+        } catch {}
+      }
+
+      async function pollSession() {
+        if (!activeSession) return;
+        try {
+          const res = await fetch(
+            `${apiBase}/api/sessions/${activeSession.sessionId}`,
+            {
+              headers: { "X-Demo-Poll-Token": activeSession.pollToken },
+            },
+          );
+          if (!res.ok) {
+            throw new Error(`Session check failed (HTTP ${res.status})`);
+          }
+          const data = await res.json();
+          provisioningMsg.textContent = data.message || "Starting…";
+          if (stepOrder.includes(data.status)) {
+            highlightStep(data.status);
+          }
+
+          if (data.status === "ready") {
+            clearInterval(pollTimer);
+            urlValue.textContent = data.url;
+            userValue.textContent = data.username || "demo";
+            passValue.textContent = data.password || "";
+            openLink.href = data.launchUrl || data.url;
+            startCountdown(data.expiresAt);
+            showView("ready");
+          } else if (data.status === "failed") {
+            clearInterval(pollTimer);
+            showView("idle");
+            launchBtn.disabled = false;
+            showError(data.error || "Demo failed to start. Please try again.");
+          }
+        } catch (err) {
+          clearInterval(pollTimer);
+          showView("idle");
+          launchBtn.disabled = false;
+          showError(err.message || "Lost connection while starting demo.");
+        }
+      }
+
+      launchBtn.addEventListener("click", async () => {
+        clearError();
+        launchBtn.disabled = true;
+        showView("provisioning");
+        highlightStep("challenge");
+        provisioningHost.textContent = "Allocating…";
+
+        try {
+          let powSolution = null;
+          if (powDifficulty > 0) {
+            provisioningMsg.textContent = "Verifying request…";
+            const chRes = await fetch(`${apiBase}/api/challenge`);
+            if (!chRes.ok) throw new Error("Demo service is currently unreachable.");
+            const challenge = await chRes.json();
+            powSolution = await solveChallenge(challenge);
+          }
+
+          provisioningMsg.textContent = "Creating private workspace…";
+          const createRes = await fetch(`${apiBase}/api/sessions`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pow: powSolution }),
+          });
+          const payload = await createRes.json().catch(() => ({}));
+          if (!createRes.ok) {
+            throw new Error(
+              payload.reason || `Could not start demo (HTTP ${createRes.status})`,
+            );
+          }
+
+          activeSession = payload;
+          provisioningHost.textContent = payload.host;
+          provisioningMsg.textContent = payload.message || "Booting FynnCloud…";
+          highlightStep("starting");
+
+          pollTimer = setInterval(pollSession, 1500);
+          void pollSession();
+        } catch (err) {
+          showView("idle");
+          launchBtn.disabled = false;
+          showError(err.message || "Unable to launch demo.");
+        }
+      });
+
+      stopBtn.addEventListener("click", async () => {
+        if (!activeSession) return;
+        stopBtn.disabled = true;
+        try {
+          await fetch(`${apiBase}/api/sessions/${activeSession.sessionId}`, {
+            method: "DELETE",
+            headers: { "X-Demo-Poll-Token": activeSession.pollToken },
+          });
+        } catch {}
+        clearInterval(pollTimer);
+        clearInterval(countdownTimer);
+        activeSession = null;
+        stopBtn.disabled = false;
+        showView("idle");
+        void loadCapacity();
+      });
+
+      void loadCapacity();
+    })();
+  </script>
+</Layout>

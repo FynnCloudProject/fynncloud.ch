@@ -27,6 +27,7 @@ jobs:
         env:
           PUBLIC_API_URL: 'https://portal.fynncloud.ch'
           PUBLIC_PORTAL_URL: 'https://portal.fynncloud.ch'
+          PUBLIC_DEMO_API_URL: 'https://demo-api.fynncloud.ch'
 
   deploy:
     needs: build
