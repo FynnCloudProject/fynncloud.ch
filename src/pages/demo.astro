@@ -8,7 +8,7 @@ const demoApiUrl = (
 
 <Layout
   title="Demo - FynnCloud"
-  description="Try FynnCloud live in a temporary 15-minute instance. No sign-up required."
+  description="Try FynnCloud with Talk and Office live in a temporary 1-hour instance. No sign-up required."
 >
   <section
     class="w-full bg-zinc-950 text-white py-20 sm:py-28"
@@ -27,9 +27,9 @@ const demoApiUrl = (
           Try FynnCloud.
         </h1>
         <p class="mt-4 text-base sm:text-lg text-zinc-400 leading-relaxed text-pretty">
-          Spin up a temporary instance for 15 minutes with sample files, Talk,
-          and the App Store ready to go. Everything gets wiped automatically
-          when the timer runs out.
+          Get a temporary 1-hour FynnCloud instance with Talk, Office
+          document editing, and the App Store ready to go. Everything gets wiped
+          automatically when the timer runs out.
         </p>
 
         <div class="mt-9 flex flex-col items-center gap-3">
@@ -134,7 +134,7 @@ const demoApiUrl = (
             <time
               id="ready-countdown"
               class="text-lg font-semibold font-mono tabular-nums tracking-tight text-white"
-              >15:00</time
+              >60:00</time
             >
             <div class="text-xs text-zinc-500">left</div>
           </div>
@@ -384,11 +384,15 @@ const demoApiUrl = (
       const checkIcon =
         '<svg class="w-4 h-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
       const spinnerIcon =
-        '<span class="h-3.5 w-3.5 rounded-full border-2 border-zinc-700 border-t-blue-400 motion-safe:animate-spin" aria-hidden="true"></span>';
+        '<svg class="w-4 h-4 motion-safe:animate-spin" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="2" class="text-zinc-700"/><path d="M14 8a6 6 0 0 0-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="text-blue-400"/></svg>';
       const pendingIcon =
-        '<span class="h-2 w-2 rounded-full border border-zinc-700" aria-hidden="true"></span>';
+        '<span class="h-1.5 w-1.5 rounded-full bg-zinc-700" aria-hidden="true"></span>';
+
+      let currentStep = null;
 
       function highlightStep(activeKey) {
+        if (activeKey === currentStep) return;
+        currentStep = activeKey;
         const activeIdx = stepOrder.indexOf(activeKey);
         if (provisioningBar && stepProgress[activeKey]) {
           provisioningBar.style.width = `${stepProgress[activeKey]}%`;
@@ -463,8 +467,45 @@ const demoApiUrl = (
         }
       }
 
+      const STORAGE_KEY = "fynncloud_demo_session";
+
+      function loadSavedSession() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed?.sessionId || !parsed?.pollToken) return null;
+          return parsed;
+        } catch {
+          return null;
+        }
+      }
+
+      function saveSession(session) {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              sessionId: session.sessionId,
+              pollToken: session.pollToken,
+              host: session.host,
+              url: session.url,
+              expiresAt: session.expiresAt,
+              handoffUsed: Boolean(session.handoffUsed),
+            }),
+          );
+        } catch {}
+      }
+
+      function clearSavedSession() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch {}
+      }
+
       function formatDigital(totalSeconds) {
-        const mins = Math.floor(totalSeconds / 60);
+        const hours = Math.floor(totalSeconds / 3600);
+        const mins = Math.floor((totalSeconds % 3600) / 60);
         const secs = totalSeconds % 60;
         try {
           if (typeof Intl.DurationFormat === "function") {
@@ -473,9 +514,12 @@ const demoApiUrl = (
               hoursDisplay: "auto",
               minutes: "2-digit",
               seconds: "2-digit",
-            }).format({ minutes: mins, seconds: secs });
+            }).format({ hours, minutes: mins, seconds: secs });
           }
         } catch {}
+        if (hours > 0) {
+          return `${hours}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        }
         return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
       }
 
@@ -488,12 +532,41 @@ const demoApiUrl = (
           readyCountdown.setAttribute("datetime", `PT${secs}S`);
           if (secs <= 0) {
             clearInterval(countdownTimer);
+            clearSavedSession();
+            activeSession = null;
             showError("Session expired. Refresh the page to start a new demo.");
           }
         };
         tick();
         countdownTimer = setInterval(tick, 1000);
       }
+
+      function showReadyState(data) {
+        urlValue.textContent = data.url;
+        userValue.textContent = data.username || "demo";
+        passValue.textContent = data.password || "";
+        const handoffUsed = Boolean(activeSession?.handoffUsed);
+        openLink.href = !handoffUsed && data.launchUrl ? data.launchUrl : data.url;
+        if (activeSession) {
+          activeSession.url = data.url;
+          activeSession.expiresAt = data.expiresAt;
+          saveSession(activeSession);
+        }
+        startCountdown(data.expiresAt);
+        showView("ready");
+      }
+
+      openLink.addEventListener("click", () => {
+        if (!activeSession || activeSession.handoffUsed) return;
+        activeSession.handoffUsed = true;
+        saveSession(activeSession);
+        const plainUrl = activeSession.url || urlValue.textContent?.trim();
+        if (plainUrl) {
+          setTimeout(() => {
+            openLink.href = plainUrl;
+          }, 0);
+        }
+      });
 
       async function loadCapacity() {
         try {
@@ -519,6 +592,9 @@ const demoApiUrl = (
             },
           );
           if (!res.ok) {
+            if (res.status === 404 || res.status === 401) {
+              clearSavedSession();
+            }
             throw new Error(`Session check failed (HTTP ${res.status})`);
           }
           const data = await res.json();
@@ -531,15 +607,12 @@ const demoApiUrl = (
             clearInterval(pollTimer);
             stopElapsed();
             if (provisioningBar) provisioningBar.style.width = "100%";
-            urlValue.textContent = data.url;
-            userValue.textContent = data.username || "demo";
-            passValue.textContent = data.password || "";
-            openLink.href = data.launchUrl || data.url;
-            startCountdown(data.expiresAt);
-            showView("ready");
+            showReadyState(data);
           } else if (data.status === "failed") {
             clearInterval(pollTimer);
             stopElapsed();
+            clearSavedSession();
+            activeSession = null;
             showView("idle");
             launchBtn.disabled = false;
             showError(data.error || "Demo failed to start. Please try again.");
@@ -553,9 +626,60 @@ const demoApiUrl = (
         }
       }
 
+      async function restoreExistingSession() {
+        const saved = loadSavedSession();
+        if (!saved) {
+          void loadCapacity();
+          return;
+        }
+        if (saved.expiresAt && Date.parse(saved.expiresAt) <= Date.now()) {
+          clearSavedSession();
+          void loadCapacity();
+          return;
+        }
+        try {
+          const res = await fetch(`${apiBase}/api/sessions/${saved.sessionId}`, {
+            headers: { "X-Demo-Poll-Token": saved.pollToken },
+          });
+          if (!res.ok) {
+            if (res.status === 404 || res.status === 401) {
+              clearSavedSession();
+            }
+            void loadCapacity();
+            return;
+          }
+          const data = await res.json();
+          if (data.status === "failed" || Date.parse(data.expiresAt) <= Date.now()) {
+            clearSavedSession();
+            void loadCapacity();
+            return;
+          }
+          activeSession = {
+            ...saved,
+            host: data.host || saved.host,
+            url: data.url || saved.url,
+            expiresAt: data.expiresAt || saved.expiresAt,
+          };
+          if (data.status === "ready") {
+            showReadyState(data);
+          } else {
+            currentStep = null;
+            provisioningHost.textContent = activeSession.host || "Allocating host...";
+            provisioningMsg.textContent = data.message || "Starting FynnCloud...";
+            showView("provisioning");
+            highlightStep(stepOrder.includes(data.status) ? data.status : "starting");
+            startElapsed();
+            pollTimer = setInterval(pollSession, 1500);
+          }
+        } catch {
+          void loadCapacity();
+        }
+      }
+
       launchBtn.addEventListener("click", async () => {
         clearError();
         launchBtn.disabled = true;
+        currentStep = null;
         showView("provisioning");
         highlightStep("challenge");
         startElapsed();
@@ -584,7 +708,8 @@ const demoApiUrl = (
             );
           }
 
-          activeSession = payload;
+          activeSession = { ...payload, handoffUsed: false };
+          saveSession(activeSession);
           provisioningHost.textContent = payload.host;
           provisioningMsg.textContent = payload.message || "Starting FynnCloud...";
           highlightStep("starting");
@@ -611,13 +736,14 @@ const demoApiUrl = (
         clearInterval(pollTimer);
         clearInterval(countdownTimer);
         stopElapsed();
+        clearSavedSession();
         activeSession = null;
         stopBtn.disabled = false;
         showView("idle");
         void loadCapacity();
       });
 
-      void loadCapacity();
+      void restoreExistingSession();
     })();
   </script>
 </Layout>
