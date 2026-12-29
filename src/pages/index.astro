@@ -5,6 +5,7 @@ import FeatureCard from "../components/FeatureCard.astro";
 import FastCard from "../components/FastCard.astro";
 import BenchmarkCard from "../components/BenchmarkCard.astro";
 import PricingCard from "../components/PricingCard.astro";
+import LaunchVideoModal from "../components/LaunchVideoModal.astro";
 
 const portalUrl =
   import.meta.env.PUBLIC_PORTAL_URL || "https://portal.fynncloud.ch";
@@ -60,8 +61,47 @@ const ecosystem = [
 ---
 
 <Layout>
+  <!-- Launch Video Announcement Ribbon -->
+  <div
+    class="w-full border-b border-gray-200/80 dark:border-white/[0.07]
+           bg-white/75 dark:bg-neutral-900/70 backdrop-blur-sm"
+  >
+    <div
+      class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[13px] text-center"
+    >
+      <span class="text-gray-600 dark:text-neutral-300">
+        Introducing FynnCloud.
+      </span>
+      <button
+        id="watch-launch-video-btn"
+        type="button"
+        command="show-modal"
+        commandfor="launch-video-dialog"
+        class="group inline-flex items-center gap-1.5 font-medium text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 rounded-full px-2 -mx-2 py-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+      >
+        <span class="group-hover:underline underline-offset-4"
+          >Watch the launch video</span
+        >
+        <svg
+          class="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-105"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <circle cx="10" cy="10" r="8"></circle>
+          <path
+            d="M8.5 7.25L13 10L8.5 12.75V7.25Z"
+            fill="currentColor"
+            stroke="none"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
   <!-- Hero Section -->
-  <section id="hero-section" class="w-full overflow-x-clip pt-12 sm:pt-16 lg:pt-20 pb-12 sm:pb-16">
+  <section id="hero-section" class="w-full overflow-x-clip pt-10 sm:pt-14 lg:pt-16 pb-12 sm:pb-16">
     <div class="w-full max-w-7xl mx-auto px-4 sm:px-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
         <div class="lg:col-span-5">
@@ -1512,4 +1552,5 @@ const ecosystem = [
       })();
     })();
   </script>
+  <LaunchVideoModal />
 </Layout>

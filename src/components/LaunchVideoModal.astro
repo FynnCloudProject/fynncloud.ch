@@ -1,0 +1,229 @@
+---
+interface Props {
+  id?: string;
+  src4k?: string;
+  src?: string;
+  poster?: string;
+  title?: string;
+  duration?: string;
+}
+
+const {
+  id = "launch-video-dialog",
+  src4k = "/video/fynncloud-launch-4k.mp4",
+  src = "/video/fynncloud-launch.mp4",
+  poster = "/video/fynncloud-launch-poster.jpg",
+  title = "FynnCloud Launch Video",
+  duration = "0:57",
+} = Astro.props;
+
+const titleId = `${id}-title`;
+const videoId = `${id}-player`;
+---
+
+<dialog
+  id={id}
+  closedby="any"
+  aria-labelledby={titleId}
+  class="fc-video-dialog"
+>
+  <div class="fc-video-shell">
+    <div class="flex items-center justify-between gap-4 pb-3 px-0.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <h1
+          id={titleId}
+          class="text-sm sm:text-[15px] font-medium tracking-tight text-white/95 truncate"
+        >
+          {title}
+        </h1>
+        <span class="text-xs font-medium text-white/45 tabular-nums shrink-0">
+          {duration}
+        </span>
+      </div>
+
+      <button
+        type="button"
+        command="close"
+        commandfor={id}
+        aria-label="Close launch video"
+        class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full
+               bg-white/10 text-white/85 hover:bg-white/20 hover:text-white
+               border border-white/15 backdrop-blur-md
+               transition-colors duration-150 active:scale-95
+               focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400"
+      >
+        <svg
+          class="w-4.5 h-4.5"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
+          ></path>
+        </svg>
+      </button>
+    </div>
+
+    <div
+      class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black
+             ring-1 ring-white/15"
+    >
+      <video
+        id={videoId}
+        controls
+        playsinline
+        loading="lazy"
+        preload="none"
+        width="1920"
+        height="1080"
+        poster={poster}
+        autofocus
+        class="block w-full h-full rounded-2xl object-contain bg-black focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-400"
+      >
+        <source
+          src={src4k}
+          type='video/mp4; codecs="hvc1.2.4.L153.B0, mp4a.40.2"'
+        />
+        <source src={src} type="video/mp4" />
+      </video>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  if (!("commandForElement" in HTMLButtonElement.prototype)) {
+    void import("invokers-polyfill");
+  }
+
+  let supportsDisplayTransition: boolean | undefined;
+  function canTransitionDisplay(): boolean {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (
+      !window.CSS?.supports?.("transition-behavior", "allow-discrete") ||
+      !document.body
+    ) {
+      return false;
+    }
+    const probe = document.createElement("div");
+    probe.style.cssText =
+      "transition: display 1s allow-discrete !important; display: block;";
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = "none";
+    supportsDisplayTransition = getComputedStyle(probe).display === "block";
+    probe.remove();
+    return supportsDisplayTransition;
+  }
+
+  function supportsTopLayerExit(): boolean {
+    return (
+      Boolean(window.CSS?.supports?.("overlay", "auto")) &&
+      canTransitionDisplay()
+    );
+  }
+
+  function setupVideoDialogs(): void {
+    const dialogs = document.querySelectorAll<HTMLDialogElement>(
+      "dialog.fc-video-dialog",
+    );
+
+    for (const dialog of dialogs) {
+      if (dialog.dataset.fcVideoInit === "true") continue;
+      dialog.dataset.fcVideoInit = "true";
+
+      const video = dialog.querySelector<HTMLVideoElement>("video");
+
+      const pauseVideo = () => {
+        if (video && !video.paused) video.pause();
+      };
+
+      const startPlayback = () => {
+        if (!video) return;
+        if (video.ended) video.currentTime = 0;
+        void video.play().catch(() => {});
+      };
+
+      const closeDialog = async () => {
+        if (!dialog.open || dialog.hasAttribute("data-closing")) return;
+        pauseVideo();
+
+        if (!supportsTopLayerExit()) {
+          dialog.setAttribute("data-closing", "");
+          const animations = dialog.getAnimations({ subtree: true });
+          if (animations.length > 0) {
+            await Promise.race([
+              Promise.allSettled(animations.map((a) => a.finished)),
+              new Promise((r) => setTimeout(r, 600)),
+            ]);
+          }
+          if (!dialog.hasAttribute("data-closing")) return;
+          dialog.removeAttribute("data-closing");
+        }
+
+        dialog.close();
+      };
+
+      dialog.addEventListener("command", (event) => {
+        const command = (event as Event & { command?: string }).command;
+        if (command === "show-modal") {
+          dialog.removeAttribute("data-closing");
+          startPlayback();
+          requestAnimationFrame(() => {
+            if (dialog.open && video && video.paused) {
+              startPlayback();
+            }
+          });
+        } else if (command === "close") {
+          pauseVideo();
+          if (!supportsTopLayerExit()) {
+            event.preventDefault();
+            void closeDialog();
+          }
+        }
+      });
+
+      dialog.addEventListener("cancel", (event) => {
+        pauseVideo();
+        if (!supportsTopLayerExit() && event.cancelable) {
+          event.preventDefault();
+          void closeDialog();
+        }
+      });
+
+      dialog.addEventListener("close", () => {
+        pauseVideo();
+        dialog.removeAttribute("data-closing");
+        dialog.returnValue = "";
+      });
+
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const outside = (e: PointerEvent) => {
+          const r = dialog.getBoundingClientRect();
+          return (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          );
+        };
+        let pressedOutside = false;
+        dialog.addEventListener("pointerdown", (e) => {
+          pressedOutside = outside(e);
+        });
+        dialog.addEventListener("pointerup", (e) => {
+          if (pressedOutside && outside(e)) {
+            void closeDialog();
+          }
+          pressedOutside = false;
+        });
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupVideoDialogs);
+  } else {
+    setupVideoDialogs();
+  }
+</script>
