@@ -176,7 +176,7 @@ const ecosystem = [
 
         <FeatureCard
           title="Real-time Office co-editing."
-          description="Edit .docx, .xlsx, .pptx, and Markdown live in your browser via EuroOffice or any WOPI server, with live cursors, guest Collaborative links, and snapshots."
+          description="Edit Word, Excel, PowerPoint, and Markdown files right in your browser, with live cursors, guest editing links, and version history."
           aspectClass="aspect-16/10"
         >
           <img
@@ -199,7 +199,7 @@ const ecosystem = [
 
         <FeatureCard
           title="Built-in Talk, Mail & Calendar."
-          description="Chat in channels and DMs, run LiveKit voice and video calls with screen sharing, manage multi-account IMAP/SMTP Mail, and share team Calendars."
+          description="Chat in channels and DMs, hop into voice and video calls with screen sharing, manage multiple email accounts, and share team calendars."
           aspectClass="aspect-16/10"
         >
           <img
@@ -222,7 +222,7 @@ const ecosystem = [
 
         <FeatureCard
           title="Sandboxed App Store."
-          description="Install official containerized apps like Talk, Mail, Calendar, draw.io, and WebDAV in one click, isolated on an internal network."
+          description="Install official apps like Talk, Mail, Calendar, draw.io, and WebDAV in one click, each running isolated with explicit permissions."
           aspectClass="aspect-16/10"
         >
           <img
@@ -258,16 +258,15 @@ const ecosystem = [
         <p
           class="mt-3 text-sm sm:text-[15px] text-gray-600 dark:text-neutral-400 leading-relaxed"
         >
-          Cross-platform native clients, cursor-based sync, unified search,
-          Passkeys, SSO, and encrypted backups, all backed by a compiled Swift 6
-          server with a fraction of Nextcloud's footprint.
+          Cross-platform native apps, instant sync, unified search, Passkeys,
+          SSO, and automatic backups, backed by a fast compiled Swift server.
         </p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <FastCard
           title="Native apps on every platform."
-          description="Dedicated native apps for Windows, macOS, iOS, and Android, plus WebDAV for Linux and external tools. Stream terabytes on demand and pin folders offline."
+          description="Dedicated apps for Windows, macOS, iOS, and Android, plus WebDAV for Linux and external tools. Stream terabytes on demand and pin folders offline."
         >
           <svg class="w-4.5 h-4.5" viewBox="0 0 20 20" fill="currentColor">
             <path
@@ -278,8 +277,8 @@ const ecosystem = [
         </FastCard>
 
         <FastCard
-          title="Cursor-based delta sync."
-          description="Clients pull only changed items since their last sync cursor and wake up in real time via SSE and push notifications, with automatic version snapshots on overwrites."
+          title="Fast delta sync & versioning."
+          description="Clients pull only what changed since their last sync and update in real time without rescanning folders, keeping automatic version snapshots on every edit."
         >
           <svg class="w-4.5 h-4.5" viewBox="0 0 20 20" fill="currentColor">
             <path
@@ -291,7 +290,7 @@ const ecosystem = [
 
         <FastCard
           title="Flexible sharing & File Drops."
-          description="Share with teammates, groups, or Talk rooms with Viewer, Editor, and Manager roles. Create Instant Links, blind-upload File Drops, or guest Collaborative links."
+          description="Share with teammates, groups, or Talk rooms with Viewer, Editor, and Manager roles. Create Instant Links, File Drops, or guest editing links."
         >
           <svg class="w-4.5 h-4.5" viewBox="0 0 20 20" fill="currentColor">
             <path
@@ -302,7 +301,7 @@ const ecosystem = [
 
         <FastCard
           title="Ask AI & unified search."
-          description="Search filenames, document contents, OCR, Talk, Mail, and Calendar from one bar. Connect any OpenAI-compatible model for @file answers and approval-gated app actions."
+          description="Search files, document contents, OCR, Talk, Mail, and Calendar from one bar. Connect any OpenAI-compatible model to ask about files or draft actions with your approval."
         >
           <svg class="w-4.5 h-4.5" viewBox="0 0 20 20" fill="currentColor">
             <path
@@ -313,7 +312,7 @@ const ecosystem = [
 
         <FastCard
           title="Passkeys, 2FA & SSO."
-          description="Sign in with Windows Hello, Touch ID, Face ID, or security keys via WebAuthn, back it up with TOTP 2FA and per-device App Passwords, or sync users from OIDC & LDAP."
+          description="Sign in with Windows Hello, Touch ID, Face ID, or security keys. Add 2FA and per-device App Passwords, or connect your team's OIDC and LDAP directory."
         >
           <svg class="w-4.5 h-4.5" viewBox="0 0 20 20" fill="currentColor">
             <path
@@ -324,8 +323,8 @@ const ecosystem = [
         </FastCard>
 
         <FastCard
-          title="Zero-knowledge mobile push."
-          description="Talk messages and call notifications are end-to-end encrypted with HPKE before leaving your server, so neither PushRelay nor push providers can read previews."
+          title="End-to-end encrypted push."
+          description="Talk messages and call alerts are encrypted before leaving your server, so neither the relay nor push providers can read your notifications."
         >
           <svg class="w-4.5 h-4.5" viewBox="0 0 20 20" fill="currentColor">
             <path
@@ -336,8 +335,8 @@ const ecosystem = [
         </FastCard>
 
         <FastCard
-          title="Compiled Swift 6 backend."
-          description="Native Vapor 4 machine code with structured concurrency, streaming 100 MiB parallel chunked uploads, and background Redis workers, with zero PHP-FPM overhead."
+          title="Compiled Swift backend."
+          description="Built in Swift for low latency and low memory use, with parallel chunked uploads for large files and background queues for thumbnails and OCR."
         >
           <svg class="w-4.5 h-4.5" viewBox="0 0 20 20" fill="currentColor">
             <path
@@ -348,7 +347,7 @@ const ecosystem = [
 
         <FastCard
           title="Local disk or S3 storage."
-          description="Store files on local ext4/ZFS volumes, a mounted NAS, or any S3-compatible bucket (AWS, Cloudflare R2, MinIO, Hetzner), with AES-256-GCM encrypted server secrets."
+          description="Store files on a local disk, ZFS pool, mounted NAS, or any S3-compatible bucket like AWS S3, Cloudflare R2, MinIO, or Hetzner."
         >
           <svg class="w-4.5 h-4.5" viewBox="0 0 20 20" fill="currentColor">
             <path
@@ -359,8 +358,8 @@ const ecosystem = [
         </FastCard>
 
         <FastCard
-          title="Deploy with AIO, Docker or Helm."
-          description="Run FynnCloud AIO for automatic Caddy HTTPS, signed atomic updates with rollback, and encrypted restic backups, or deploy via Docker Compose and Kubernetes Helm."
+          title="Deploy with AIO, Docker or Kubernetes."
+          description="Use FynnCloud AIO for automatic HTTPS, signed updates with rollback, and encrypted backups, or deploy with Docker Compose or Kubernetes."
         >
           <svg class="w-4.5 h-4.5" viewBox="0 0 20 20" fill="currentColor">
             <path
@@ -744,7 +743,7 @@ const ecosystem = [
             features={[
               { text: "Unlimited active users", highlight: true },
               { text: "Everything in Business" },
-              { text: "Multi-node & Kubernetes (Helm) support" },
+              { text: "Multi-node & Kubernetes support" },
               { text: "Direct engineer support & SLA" },
             ]}
             ctaText="Buy Subscription"
@@ -868,7 +867,7 @@ const ecosystem = [
             features: [
               "Unlimited active users",
               "Everything in Business",
-              "Multi-node & Helm support",
+              "Multi-node & Kubernetes",
               "Direct engineer SLA",
             ],
             ctaText: "Buy Subscription",

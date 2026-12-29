@@ -114,6 +114,94 @@ a {
   }
 }
 
+/* Mobile Navigation Drawer (<dialog> + native scroll-snap swipe-to-dismiss) */
+.fc-drawer {
+  --drawer-width: min(20rem, 82dvw, calc(100dvw - 24px));
+  --drawer-backdrop: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+  color: inherit;
+}
+
+.fc-drawer::backdrop {
+  background: #000;
+  opacity: calc(var(--drawer-backdrop) * 0.5);
+}
+
+.fc-drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.fc-drawer-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fc-drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.fc-drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.fc-drawer-sheet {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100svh;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: none;
+}
+
+.fc-drawer-sheet::-webkit-scrollbar {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .fc-drawer {
+    timeline-scope: --fc-drawer-fade;
+    animation: fc-drawer-backdrop-fade linear both;
+    animation-timeline: --fc-drawer-fade;
+  }
+
+  .fc-drawer-scroller {
+    scroll-timeline: --fc-drawer-fade x;
+  }
+
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes fc-drawer-backdrop-fade {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
+}
+
 /* Legacy scrollbar fallback for browsers without scrollbar-color */
 @supports not (scrollbar-color: auto) {
   * {
