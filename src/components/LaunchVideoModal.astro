@@ -12,7 +12,7 @@ const {
   id = "launch-video-dialog",
   src4k = "/video/fynncloud-launch-4k.mp4",
   src = "/video/fynncloud-launch.mp4",
-  poster = "/video/fynncloud-launch-poster.jpg",
+  poster = "/video/fynncloud-launch-poster.webp",
   title = "FynnCloud Launch Video",
   duration = "0:57",
 } = Astro.props;
@@ -30,12 +30,12 @@ const videoId = `${id}-player`;
   <div class="fc-video-shell">
     <div class="flex items-center justify-between gap-4 pb-3 px-0.5">
       <div class="flex items-center gap-2.5 min-w-0">
-        <h1
+        <h2
           id={titleId}
           class="text-sm sm:text-[15px] font-medium tracking-tight text-white/95 truncate"
         >
           {title}
-        </h1>
+        </h2>
         <span class="text-xs font-medium text-white/45 tabular-nums shrink-0">
           {duration}
         </span>
