@@ -13,27 +13,170 @@ const demoApiUrl = (
   import.meta.env.PUBLIC_DEMO_API_URL || "https://demo-api.fynncloud.ch"
 ).replace(/\/+$/, "");
 
-interface BenchmarkRow {
-  category: string;
-  operation: string;
-  fynncloud: string;
-  nextcloud: string;
-  relative: string;
+interface BenchmarkItem {
+  title: string;
+  fynncloudValue: string;
+  fynncloudSub?: string;
+  fynncloudPercent: number;
+  nextcloudValue: string;
+  nextcloudLabel?: string;
+  comparisonPercent: string;
+  comparisonLabel: string;
+  description: string;
 }
 
-const benchmarkRows: BenchmarkRow[] = [
-  { category: "Directories", operation: "Create 50 nested folders", fynncloud: "0.57 s", nextcloud: "3.36 s", relative: "5.9× faster" },
-  { category: "Small Uploads", operation: "Upload 200 × 32 KiB sequentially", fynncloud: "2.13 s", nextcloud: "16.50 s", relative: "7.7× faster" },
-  { category: "Small Uploads", operation: "Upload 200 × 32 KiB concurrently (8 workers)", fynncloud: "0.41 s", nextcloud: "2.33 s", relative: "5.7× faster" },
-  { category: "Small Downloads", operation: "Download 200 × 32 KiB sequentially", fynncloud: "0.57 s", nextcloud: "8.87 s", relative: "15.6× faster" },
-  { category: "Small Downloads", operation: "Download 200 × 32 KiB concurrently (8 workers)", fynncloud: "93 ms", nextcloud: "1.29 s", relative: "13.9× faster" },
-  { category: "Versioning", operation: "Overwrite 256 KiB file 20× (versioned)", fynncloud: "0.23 s", nextcloud: "1.58 s", relative: "6.7× faster" },
-  { category: "Folder Ops", operation: "Rename / Move 200-file folder", fynncloud: "6.9 / 10.2 ms", nextcloud: "69.9 / 78.4 ms", relative: "7.7×–10.1× faster" },
-  { category: "10 GiB File", operation: "Chunked upload (100 MiB × 3 workers)", fynncloud: "73.5 s (139.2 MiB/s)", nextcloud: "96.3 s (106.4 MiB/s)", relative: "1.31× faster" },
-  { category: "10 GiB File", operation: "Final upload assembly", fynncloud: "33 ms", nextcloud: "23.14 s", relative: "709× faster" },
-  { category: "10 GiB File", operation: "Rename / Move / Trash / Restore", fynncloud: "24 / 12 / 7 / 9 ms", nextcloud: "251 / 95 / 82 / 75 ms", relative: "7.9×–12.2× faster" },
-  { category: "Resources", operation: "Full-stack RAM at idle", fynncloud: "295.5 MiB", nextcloud: "430.5 MiB", relative: "31% less" },
-  { category: "Resources", operation: "Full-stack RAM peak (after 10 GiB)", fynncloud: "619.9 MiB", nextcloud: "746.1 MiB", relative: "17% less" },
+const localBenchmarks: BenchmarkItem[] = [
+  {
+    title: "Small File Uploads (200 × 32 KiB)",
+    fynncloudValue: "6.69 s",
+    fynncloudPercent: 17,
+    nextcloudValue: "38.68 s",
+    comparisonPercent: "5.8×",
+    comparisonLabel: "faster",
+    description: "33 ms vs. 193 ms median per file",
+  },
+  {
+    title: "Small File Downloads (200 × 32 KiB)",
+    fynncloudValue: "1.52 s",
+    fynncloudPercent: 8,
+    nextcloudValue: "18.50 s",
+    comparisonPercent: "12.2×",
+    comparisonLabel: "faster",
+    description: "8 ms vs. 87 ms median per file",
+  },
+  {
+    title: "Rename 200-File Folder",
+    fynncloudValue: "22 ms",
+    fynncloudPercent: 10,
+    nextcloudValue: "228 ms",
+    comparisonPercent: "10.3×",
+    comparisonLabel: "faster",
+    description: "200 files renamed in place",
+  },
+  {
+    title: "Copy 200-File Folder",
+    fynncloudValue: "192 ms",
+    fynncloudPercent: 11,
+    nextcloudValue: "1.67 s",
+    comparisonPercent: "8.7×",
+    comparisonLabel: "faster",
+    description: "200 files duplicated (6.4 MiB)",
+  },
+  {
+    title: "10 GiB Chunked Upload",
+    fynncloudValue: "60.4 s",
+    fynncloudSub: "(169.6 MiB/s)",
+    fynncloudPercent: 49,
+    nextcloudValue: "122.3 s",
+    nextcloudLabel: "(83.7 MiB/s)",
+    comparisonPercent: "2.03×",
+    comparisonLabel: "faster",
+    description: "100 MiB chunks × 3 workers, end to end",
+  },
+  {
+    title: "10 GiB Upload Finalization",
+    fynncloudValue: "0.13 s",
+    fynncloudPercent: 2,
+    nextcloudValue: "66.4 s",
+    comparisonPercent: "521×",
+    comparisonLabel: "faster",
+    description: "Time to finalize after all chunks arrive",
+  },
+  {
+    title: "Full-Stack Memory (Idle)",
+    fynncloudValue: "112 MiB",
+    fynncloudPercent: 42,
+    nextcloudValue: "267 MiB",
+    comparisonPercent: "-58%",
+    comparisonLabel: "less RAM",
+    description: "All containers combined at idle",
+  },
+  {
+    title: "Full-Stack Memory (Peak)",
+    fynncloudValue: "277 MiB",
+    fynncloudPercent: 63,
+    nextcloudValue: "442 MiB",
+    comparisonPercent: "-37%",
+    comparisonLabel: "less RAM",
+    description: "Peak combined RAM during 10 GiB transfer",
+  },
+];
+
+const s3Benchmarks: BenchmarkItem[] = [
+  {
+    title: "Small File Uploads (200 × 32 KiB)",
+    fynncloudValue: "44.7 s",
+    fynncloudPercent: 38,
+    nextcloudValue: "118.2 s",
+    comparisonPercent: "2.65×",
+    comparisonLabel: "faster",
+    description: "223 ms vs. 592 ms median per file",
+  },
+  {
+    title: "Small File Downloads (200 × 32 KiB)",
+    fynncloudValue: "29.0 s",
+    fynncloudPercent: 41,
+    nextcloudValue: "70.8 s",
+    comparisonPercent: "2.44×",
+    comparisonLabel: "faster",
+    description: "141 ms vs. 347 ms median per file",
+  },
+  {
+    title: "Rename 200-File Folder",
+    fynncloudValue: "26 ms",
+    fynncloudPercent: 9,
+    nextcloudValue: "276 ms",
+    comparisonPercent: "10.8×",
+    comparisonLabel: "faster",
+    description: "200 files renamed in place",
+  },
+  {
+    title: "Copy 200-File Folder",
+    fynncloudValue: "9.41 s",
+    fynncloudPercent: 13,
+    nextcloudValue: "71.0 s",
+    comparisonPercent: "7.5×",
+    comparisonLabel: "faster",
+    description: "200 files duplicated on S3 (6.4 MiB)",
+  },
+  {
+    title: "10 GiB Chunked Upload",
+    fynncloudValue: "87.5 s",
+    fynncloudSub: "(117.0 MiB/s)",
+    fynncloudPercent: 54,
+    nextcloudValue: "162.2 s",
+    nextcloudLabel: "(63.1 MiB/s)",
+    comparisonPercent: "1.85×",
+    comparisonLabel: "faster",
+    description: "100 MiB chunks × 3 workers, end to end",
+  },
+  {
+    title: "Permanent Delete (~650 Files)",
+    fynncloudValue: "0.84 s",
+    fynncloudPercent: 2,
+    nextcloudValue: "72.5 s",
+    comparisonPercent: "86.0×",
+    comparisonLabel: "faster",
+    description: "~650 files permanently deleted from S3",
+  },
+  {
+    title: "Full-Stack Memory (Idle)",
+    fynncloudValue: "82 MiB",
+    fynncloudPercent: 27,
+    nextcloudValue: "308 MiB",
+    comparisonPercent: "-73%",
+    comparisonLabel: "less RAM",
+    description: "All containers combined at idle",
+  },
+  {
+    title: "Full-Stack Memory (Peak)",
+    fynncloudValue: "187 MiB",
+    fynncloudPercent: 42,
+    nextcloudValue: "446 MiB",
+    comparisonPercent: "-58%",
+    comparisonLabel: "less RAM",
+    description: "Peak combined RAM during 10 GiB transfer",
+  },
 ];
 
 const ecosystem = [
@@ -657,166 +800,148 @@ const ecosystem = [
   <!-- Benchmarks Section -->
   <section id="benchmarks" class="w-full py-12 sm:py-18">
     <div class="w-full max-w-7xl mx-auto px-4 sm:px-6">
-      <div class="max-w-2xl mb-8">
-        <h2
-          class="text-3xl sm:text-4xl font-medium tracking-tight text-gray-900 dark:text-gray-100 leading-tight text-balance"
+      <div
+        class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8"
+      >
+        <div class="max-w-2xl">
+          <h2
+            class="text-3xl sm:text-4xl font-medium tracking-tight text-gray-900 dark:text-gray-100 leading-tight text-balance"
+          >
+            Measured against Nextcloud.
+          </h2>
+          <p
+            class="mt-3 text-sm sm:text-[15px] text-gray-600 dark:text-neutral-400 leading-relaxed text-pretty"
+          >
+            FynnCloud vs. Nextcloud 35.0.4 on identical hardware across local
+            disk and S3 storage.<sup>1</sup>
+          </p>
+        </div>
+
+        <div
+          id="benchmark-storage-tabs"
+          class="fc-segmented self-start lg:self-auto shrink-0"
+          role="tablist"
+          aria-label="Benchmark storage backend"
         >
-          Measured against Nextcloud AIO.
-        </h2>
-        <p
-          class="mt-3 text-sm sm:text-[15px] text-gray-600 dark:text-neutral-400 leading-relaxed"
-        >
-          Sequential isolated Linux Docker runs on ext4 volumes, comparing a
-          release build of FynnCloud against Nextcloud AIO 35.0.4 across small
-          files, 10 GiB chunked uploads, and full-stack memory.
-        </p>
+          <button
+            type="button"
+            role="tab"
+            id="bench-tab-local"
+            data-bench-panel="bench-panel-local"
+            aria-selected="true"
+            tabindex="0"
+            class="fc-segmented-tab focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+          >
+            <svg
+              class="w-4 h-4 shrink-0 opacity-75"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                d="M4.464 3.162A2 2 0 0 1 6.28 2h7.44a2 2 0 0 1 1.816 1.162l1.154 2.5c.067.145.115.291.145.438A3.508 3.508 0 0 0 16 6H4c-.288 0-.568.035-.835.1.03-.147.078-.293.145-.438l1.154-2.5Z"
+              ></path>
+              <path
+                fill-rule="evenodd"
+                d="M2 9.5a2 2 0 0 1 2-2h12a2 2 0 1 1 0 4H4a2 2 0 0 1-2-2Zm13.24 0a.75.75 0 0 1 .75-.75H16a.75.75 0 0 1 .75.75v.01a.75.75 0 0 1-.75.75h-.01a.75.75 0 0 1-.75-.75V9.5ZM2 15a2 2 0 0 1 2-2h12a2 2 0 1 1 0 4H4a2 2 0 0 1-2-2Zm13.24 0a.75.75 0 0 1 .75-.75H16a.75.75 0 0 1 .75.75v.01a.75.75 0 0 1-.75.75h-.01a.75.75 0 0 1-.75-.75V15Z"
+                clip-rule="evenodd"></path>
+            </svg>
+            <span>Local Disk</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="bench-tab-s3"
+            data-bench-panel="bench-panel-s3"
+            aria-selected="false"
+            tabindex="-1"
+            class="fc-segmented-tab focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+          >
+            <svg
+              class="w-4 h-4 shrink-0 opacity-75"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M10 1c3.866 0 7 1.79 7 4s-3.134 4-7 4-7-1.79-7-4 3.134-4 7-4Zm5.694 8.13c.464-.264.91-.583 1.306-.952V10c0 2.21-3.134 4-7 4s-7-1.79-7-4V8.178c.396.37.842.688 1.306.953C5.838 10.006 7.854 10.5 10 10.5s4.162-.494 5.694-1.37ZM3 13.179V15c0 2.21 3.134 4 7 4s7-1.79 7-4v-1.822c-.396.37-.842.688-1.306.953-1.532.875-3.548 1.369-5.694 1.369s-4.162-.494-5.694-1.37A7.009 7.009 0 0 1 3 13.179Z"
+                clip-rule="evenodd"></path>
+            </svg>
+            <span>S3 Storage</span>
+          </button>
+        </div>
       </div>
 
       <!-- Unified Benchmark Card -->
       <div
         class="fc-surface rounded-3xl overflow-clip border border-gray-200/90 dark:border-neutral-800/90"
       >
-        <!-- 2x2 Headline Comparisons -->
-        <div class="fc-detail-grid-2">
-          <BenchmarkCard
-            title="Small File Uploads (200 × 32 KiB)"
-            fynncloudValue="2.13 s"
-            fynncloudPercent={13}
-            nextcloudValue="16.50 s"
-            nextcloudLabel="(Apache + PHP-FPM)"
-            comparisonPercent="7.7×"
-            comparisonLabel="faster vs. Nextcloud AIO"
-            description="Sequential upload of 200 files (10.1 ms vs. 81.1 ms median per file)"
-          >
-            <span
-              slot="fynncloud-sub"
-              class="text-gray-400 dark:text-neutral-500 font-normal"
-              >(Swift + Vapor)</span
-            >
-          </BenchmarkCard>
-
-          <BenchmarkCard
-            title="Small File Downloads (200 × 32 KiB)"
-            fynncloudValue="0.57 s"
-            fynncloudPercent={6}
-            nextcloudValue="8.87 s"
-            nextcloudLabel="(Apache + PHP-FPM)"
-            comparisonPercent="15.6×"
-            comparisonLabel="faster vs. Nextcloud AIO"
-            description="Sequential download of 200 files (2.7 ms vs. 43.9 ms median per file)"
-          >
-            <span
-              slot="fynncloud-sub"
-              class="text-gray-400 dark:text-neutral-500 font-normal"
-              >(Swift + Vapor)</span
-            >
-          </BenchmarkCard>
-
-          <BenchmarkCard
-            title="10 GiB Chunked Upload"
-            fynncloudValue="73.5 s"
-            fynncloudPercent={76}
-            nextcloudValue="96.3 s"
-            nextcloudLabel="(106.4 MiB/s)"
-            comparisonPercent="1.31×"
-            comparisonLabel="faster vs. Nextcloud AIO"
-            description="100 MiB chunks × 3 workers, including final assembly (33 ms vs. 23.1 s)"
-          >
-            <span
-              slot="fynncloud-sub"
-              class="text-gray-400 dark:text-neutral-500 font-normal"
-              >(139.2 MiB/s)</span
-            >
-          </BenchmarkCard>
-
-          <BenchmarkCard
-            title="Full-Stack Memory (Idle)"
-            fynncloudValue="295.5 MiB"
-            fynncloudPercent={69}
-            nextcloudValue="430.5 MiB"
-            nextcloudLabel="(Apache + PHP-FPM + DB + Redis)"
-            comparisonPercent="-31%"
-            comparisonLabel="less RAM vs. Nextcloud AIO"
-            description="Total container RAM across proxy, app, PostgreSQL, and Redis at idle"
-          >
-            <span
-              slot="fynncloud-sub"
-              class="text-gray-400 dark:text-neutral-500 font-normal"
-              >(Caddy + Server + DB + Redis)</span
-            >
-          </BenchmarkCard>
+        <div
+          role="tabpanel"
+          id="bench-panel-local"
+          aria-labelledby="bench-tab-local"
+          tabindex="0"
+        >
+          <div class="fc-detail-grid-2">
+            {
+              localBenchmarks.map((item) => (
+                <BenchmarkCard
+                  title={item.title}
+                  fynncloudValue={item.fynncloudValue}
+                  fynncloudPercent={item.fynncloudPercent}
+                  nextcloudValue={item.nextcloudValue}
+                  nextcloudLabel={item.nextcloudLabel}
+                  comparisonPercent={item.comparisonPercent}
+                  comparisonLabel={item.comparisonLabel}
+                  description={item.description}
+                >
+                  {item.fynncloudSub && (
+                    <span
+                      slot="fynncloud-sub"
+                      class="text-gray-400 dark:text-neutral-500 font-normal"
+                    >
+                      {item.fynncloudSub}
+                    </span>
+                  )}
+                </BenchmarkCard>
+              ))
+            }
+          </div>
         </div>
 
-        <!-- Expandable Benchmark Highlights Breakdown -->
-        <details
-          class="benchmark-details border-t border-gray-200/80 dark:border-white/[0.07] bg-gray-50/70 dark:bg-neutral-950/40"
+        <div
+          role="tabpanel"
+          id="bench-panel-s3"
+          aria-labelledby="bench-tab-s3"
+          hidden="until-found"
         >
-          <summary
-            class="px-5 sm:px-6 py-3.5 flex items-center gap-2.5 text-[13px] font-medium text-gray-700 hover:text-gray-950 dark:text-neutral-300 dark:hover:text-white hover:bg-gray-900/[0.02] dark:hover:bg-white/[0.02] transition-colors select-none"
-          >
-            <span>View 12 benchmark highlights (Linux Docker, 10 GiB suite)</span>
-          </summary>
-
-          <div class="border-t border-gray-200/80 dark:border-white/[0.07] bg-white dark:bg-neutral-900">
-            <div
-              tabindex="0"
-              role="region"
-              aria-labelledby="benchmark-table-caption"
-              class="benchmark-table-wrapper"
-            >
-              <table class="benchmark-table text-left text-[13px]">
-                <caption id="benchmark-table-caption" class="sr-only">
-                  FynnCloud versus Nextcloud AIO 35.0.4 Linux Docker benchmark highlights
-                </caption>
-                <thead
-                  class="bg-gray-50 dark:bg-neutral-950 text-xs font-medium text-gray-500 dark:text-neutral-400"
+          <div class="fc-detail-grid-2">
+            {
+              s3Benchmarks.map((item) => (
+                <BenchmarkCard
+                  title={item.title}
+                  fynncloudValue={item.fynncloudValue}
+                  fynncloudPercent={item.fynncloudPercent}
+                  nextcloudValue={item.nextcloudValue}
+                  nextcloudLabel={item.nextcloudLabel}
+                  comparisonPercent={item.comparisonPercent}
+                  comparisonLabel={item.comparisonLabel}
+                  description={item.description}
                 >
-                  <tr>
-                    <th
-                      scope="col"
-                      class="py-3 pl-5 sm:pl-6 pr-4 font-medium border-b border-gray-200/80 dark:border-neutral-800"
+                  {item.fynncloudSub && (
+                    <span
+                      slot="fynncloud-sub"
+                      class="text-gray-400 dark:text-neutral-500 font-normal"
                     >
-                      Operation
-                    </th>
-                    <th
-                      scope="col"
-                      class="py-3 px-4 font-medium text-right border-b border-gray-200/80 dark:border-neutral-800"
-                    >
-                      FynnCloud
-                    </th>
-                    <th
-                      scope="col"
-                      class="py-3 px-4 font-medium text-right border-b border-gray-200/80 dark:border-neutral-800"
-                    >
-                      Nextcloud AIO
-                    </th>
-                    <th
-                      scope="col"
-                      class="py-3 pl-4 pr-5 sm:pr-6 font-medium text-right border-b border-gray-200/80 dark:border-neutral-800"
-                    >
-                      Relative
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200/70 dark:divide-white/[0.06]">
-                  {
-                    benchmarkRows.map((row) => (
-                      <tr>
-                        <th scope="row">
-                          <span class="fc-cat">{row.category}</span>
-                          <span>{row.operation}</span>
-                        </th>
-                        <td>{row.fynncloud}</td>
-                        <td>{row.nextcloud}</td>
-                        <td>{row.relative}</td>
-                      </tr>
-                    ))
-                  }
-                </tbody>
-              </table>
-            </div>
+                      {item.fynncloudSub}
+                    </span>
+                  )}
+                </BenchmarkCard>
+              ))
+            }
           </div>
-        </details>
+        </div>
       </div>
     </div>
   </section>
@@ -1065,21 +1190,22 @@ const ecosystem = [
         class="text-xs text-gray-500 dark:text-neutral-500 space-y-2 border-b border-gray-200/80 dark:border-white/[0.07] pb-7 leading-relaxed"
       >
         <p>
-          1. Benchmarks run in December 2026 in sequential isolated Linux Docker
-          containers on ext4 volumes, comparing a release build of FynnCloud
-          (blobs storage layout, Caddy, PostgreSQL 16, Redis 7.4) against
-          Nextcloud AIO 35.0.4 (Apache, PHP-FPM with OPcache/APCu, PostgreSQL,
-          Redis, Notify Push). Both stacks used HTTP keep-alive, versioning and
-          trash enabled, and 100 MiB chunks across 3 parallel workers for large
-          uploads.
+          1. Benchmarks run in December 2026 sequentially and in isolation on a
+          Hetzner Kubernetes node (4 vCPU, 8 GiB RAM) with the load generator on
+          a separate cluster node, comparing FynnCloud's full stack (Caddy,
+          FynnCloud Server, Web UI, PostgreSQL 16, Redis 7.4) against Nextcloud
+          35.0.4 (Nginx, PHP-FPM with OPcache/JIT/APCu, PostgreSQL 16, Redis
+          7.4). Both stacks ran with HTTP keep-alive, versioning and trash
+          enabled, and 100 MiB chunks across 3 parallel workers for 10 GiB
+          uploads. Local Disk used fresh Hetzner Cloud ext4 persistent volumes;
+          S3 Storage used Cloudflare R2 (WEUR) as primary storage with direct S3
+          multipart uploads enabled on both.
         </p>
         <p>
-          2. Memory figures measure total container RAM across each full stack
-          via docker stats: at idle (FynnCloud: 214.3 MiB server, 54.7 MiB
-          PostgreSQL, 16.6 MiB Caddy, 9.9 MiB Redis; Nextcloud AIO: 325.7 MiB
-          Nextcloud, 57.5 MiB PostgreSQL, 32.7 MiB Apache, 12.3 MiB Redis,
-          2.3 MiB Notify Push) and at peak immediately after the 10 GiB upload
-          and download pass (619.9 MiB vs. 746.1 MiB).
+          2. Memory figures measure full-stack Kubernetes working-set RAM via
+          kubectl top (including FynnCloud's Web UI container): Local Disk at
+          idle and peak during the 10 GiB pass (112 / 277 MiB vs. 267 / 442 MiB)
+          and S3 Storage on Cloudflare R2 (82 / 187 MiB vs. 308 / 446 MiB).
         </p>
       </div>
 
@@ -1516,6 +1642,67 @@ const ecosystem = [
       } catch {}
     };
 
+    const initBenchmarkTabs = () => {
+      const tablist = document.getElementById("benchmark-storage-tabs");
+      if (!tablist) return;
+      const tabs = Array.from(
+        tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+      );
+      const panels = tabs
+        .map((tab) =>
+          tab.dataset.benchPanel
+            ? document.getElementById(tab.dataset.benchPanel)
+            : null,
+        )
+        .filter((el): el is HTMLElement => el !== null);
+      if (tabs.length < 2 || tabs.length !== panels.length) return;
+
+      const selectTab = (index: number, moveFocus = false) => {
+        const clamped = ((index % tabs.length) + tabs.length) % tabs.length;
+        tabs.forEach((tab, i) => {
+          const isSelected = i === clamped;
+          tab.setAttribute("aria-selected", String(isSelected));
+          tab.tabIndex = isSelected ? 0 : -1;
+          const panel = panels[i];
+          if (isSelected) {
+            panel.removeAttribute("hidden");
+            panel.tabIndex = 0;
+          } else {
+            panel.setAttribute("hidden", "until-found");
+            panel.removeAttribute("tabindex");
+          }
+        });
+        if (moveFocus) tabs[clamped].focus();
+      };
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => selectTab(idx, false));
+        tab.addEventListener("keydown", (event) => {
+          const isRtl = getComputedStyle(tablist).direction === "rtl";
+          const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+          const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+          if (event.key === nextKey) {
+            event.preventDefault();
+            selectTab(idx + 1, true);
+          } else if (event.key === prevKey) {
+            event.preventDefault();
+            selectTab(idx - 1, true);
+          } else if (event.key === "Home") {
+            event.preventDefault();
+            selectTab(0, true);
+          } else if (event.key === "End") {
+            event.preventDefault();
+            selectTab(tabs.length - 1, true);
+          }
+        });
+      });
+
+      panels.forEach((panel, idx) => {
+        panel.addEventListener("beforematch", () => selectTab(idx, false));
+      });
+    };
+
+    initBenchmarkTabs();
     initCalculator();
     initBrandingGallery();
     void checkLiveDemo();

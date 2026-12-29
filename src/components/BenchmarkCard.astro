@@ -16,11 +16,11 @@ const {
   fynncloudValue,
   fynncloudPercent,
   nextcloudValue,
-  nextcloudName = "Nextcloud AIO",
-  nextcloudLabel = "(Apache + PHP-FPM)",
+  nextcloudName = "Nextcloud 35.0.4",
+  nextcloudLabel = "",
   nextcloudPercent = 100,
   comparisonPercent,
-  comparisonLabel = "vs. Nextcloud AIO",
+  comparisonLabel = "faster",
   description,
 } = Astro.props;
 ---
@@ -81,10 +81,15 @@ const {
     <div class="space-y-2">
       <div class="flex justify-between items-baseline gap-4">
         <span class="text-[13px] text-gray-500 dark:text-neutral-400 truncate">
-          {nextcloudName}{" "}
-          <span class="text-gray-400 dark:text-neutral-500 font-normal"
-            >{nextcloudLabel}</span
-          >
+          {nextcloudName}
+          {nextcloudLabel && (
+            <>
+              {" "}
+              <span class="text-gray-400 dark:text-neutral-500 font-normal"
+                >{nextcloudLabel}</span
+              >
+            </>
+          )}
         </span>
         <span
           class="text-sm sm:text-base text-gray-500 dark:text-neutral-500 font-medium tabular-nums shrink-0"
