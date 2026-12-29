@@ -395,7 +395,7 @@ const ecosystem = [
 
       <!-- Unified Benchmark Card -->
       <div
-        class="rounded-2xl overflow-clip
+        class="rounded-3xl overflow-clip
                border border-gray-200/90 dark:border-neutral-800/90
                bg-linear-to-b bg-origin-border from-white via-white to-gray-50/75
                dark:from-neutral-900/95 dark:via-neutral-900/90 dark:to-neutral-950/95
@@ -576,20 +576,19 @@ const ecosystem = [
         </p>
       </div>
 
-      <div class="space-y-4">
-        <!-- Interactive Team Size Estimator Card -->
+      <div class="space-y-4 sm:space-y-5">
+        <!-- Interactive Team Size Estimator Card (seamless split pane, concentric radii) -->
         <div
-          class="rounded-2xl overflow-clip p-5 sm:p-6
+          class="rounded-3xl overflow-clip
                  border border-gray-200/90 dark:border-neutral-800/90
                  bg-linear-to-b bg-origin-border from-white via-white to-gray-50/75
                  dark:from-neutral-900/95 dark:via-neutral-900/90 dark:to-neutral-950/95
                  shadow-[inset_0_1px_2px_rgba(255,255,255,0.65),0_2px_8px_-2px_rgba(0,0,0,0.05)]
                  dark:shadow-[inset_0_1px_2px_rgba(255,255,255,0.04),0_8px_20px_-8px_rgba(0,0,0,0.45)]"
         >
-          <div
-            class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center"
-          >
-            <div class="lg:col-span-7 space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Left Pane: Team Size Slider -->
+            <div class="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-center gap-5">
               <div class="flex flex-wrap items-baseline justify-between gap-4">
                 <div>
                   <h3
@@ -609,14 +608,14 @@ const ecosystem = [
                 </div>
               </div>
 
-              <div class="space-y-3 pt-1">
+              <div class="space-y-3.5">
                 <input
                   type="range"
                   id="user-range"
                   min="1"
                   max="150"
                   value="25"
-                  class="fc-range w-full h-2 bg-gray-200 dark:bg-neutral-800 rounded-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+                  class="fc-range w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-primary-500"
                   aria-label="Number of users in your team"
                 />
                 <div
@@ -626,46 +625,43 @@ const ecosystem = [
                     type="button"
                     data-slider-preset="1"
                     class="hover:text-gray-900 dark:hover:text-white transition-colors"
-                    >1 User (Homelab)</button
+                    >1 (Homelab)</button
                   >
                   <button
                     type="button"
                     data-slider-preset="50"
                     class="hover:text-gray-900 dark:hover:text-white transition-colors"
-                    >50 Users</button
+                    >50 users</button
                   >
                   <button
                     type="button"
                     data-slider-preset="100"
                     class="hover:text-gray-900 dark:hover:text-white transition-colors"
-                    >100 Users</button
+                    >100 users</button
                   >
                   <button
                     type="button"
                     data-slider-preset="150"
                     class="hover:text-gray-900 dark:hover:text-white transition-colors"
-                    >150+ Users</button
+                    >150+ users</button
                   >
                 </div>
               </div>
             </div>
 
-            <!-- Live Estimate Output -->
+            <!-- Right Pane: Live Estimate Output -->
             <div
-              class="lg:col-span-5 rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-5
-                     bg-gray-50/90 dark:bg-neutral-950/75
-                     border border-gray-200/80 dark:border-white/[0.07]"
+              class="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between gap-5
+                     bg-gray-50/85 dark:bg-neutral-950/55
+                     border-t lg:border-t-0 lg:border-l border-gray-200/80 dark:border-white/[0.07]"
             >
               <div class="flex items-start justify-between gap-4">
                 <div>
-                  <div class="text-xs font-medium text-gray-500 dark:text-neutral-400">
-                    Estimated Subscription
-                  </div>
                   <h4
-                    class="text-lg font-medium tracking-tight text-gray-900 dark:text-white mt-0.5"
+                    class="text-lg font-medium tracking-tight text-gray-900 dark:text-white"
                     id="fynncloud-calc-tier"
                   >
-                    Business Tier
+                    Business
                   </h4>
                   <div
                     class="text-xs text-gray-500 dark:text-neutral-400 mt-1 tabular-nums"
@@ -674,20 +670,20 @@ const ecosystem = [
                     25 users × $2/mo × 12 mos
                   </div>
                 </div>
-                <div class="text-right">
+                <div class="text-right shrink-0">
                   <span
-                    class="text-3xl sm:text-4xl font-medium tracking-tight text-primary-600 dark:text-primary-400 tabular-nums"
+                    class="text-3xl sm:text-4xl font-medium tracking-tight text-primary-600 dark:text-primary-400 tabular-nums leading-none"
                     id="fynncloud-calc-cost">$600</span
                   >
                   <span
-                    class="text-xs font-medium text-gray-500 dark:text-neutral-400 block"
+                    class="text-xs font-medium text-gray-500 dark:text-neutral-400 block mt-1"
                     >per year</span
                   >
                 </div>
               </div>
 
               <ul
-                class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-600 dark:text-neutral-300 border-t border-gray-200/80 dark:border-white/[0.07] pt-4"
+                class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-gray-600 dark:text-neutral-300 border-t border-gray-200/80 dark:border-white/[0.07] pt-4"
                 id="fynncloud-calc-features"
               >
                 <!-- Populated dynamically via JavaScript -->
@@ -701,7 +697,7 @@ const ecosystem = [
         </div>
 
         <!-- 3-Column Pricing Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           <PricingCard
             title="Homelab"
             subtitle="For personal servers, families, and self-hosters."
@@ -889,19 +885,19 @@ const ecosystem = [
 
           if (users <= 10) {
             fynnAnnual = 0;
-            tierName = "Homelab Tier";
+            tierName = "Homelab";
             fynnBreakdownText = "Free up to 10 users";
             currentTierKey = "homelab";
           } else {
             const businessCost = users * 2 * 12;
             if (businessCost <= 2500) {
               fynnAnnual = businessCost;
-              tierName = "Business Tier";
+              tierName = "Business";
               fynnBreakdownText = `${users} users × $2/mo × 12 mos`;
               currentTierKey = "business";
             } else {
               fynnAnnual = 2500;
-              tierName = "Enterprise Tier";
+              tierName = "Enterprise";
               currentTierKey = "enterprise";
               if (users < 100) {
                 fynnBreakdownText = "Capped at the flat Enterprise rate";
