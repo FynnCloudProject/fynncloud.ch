@@ -1,0 +1,83 @@
+---
+/**
+ * 1:1 port of fynncloud-web-svelte/src/lib/components/ui/Button.svelte
+ */
+interface Props {
+  href?: string;
+  id?: string;
+  variant?: "primary" | "secondary";
+  size?: "sm" | "md" | "lg";
+  block?: boolean;
+  target?: string;
+  rel?: string;
+  type?: "button" | "submit";
+  class?: string;
+  [key: string]: any;
+}
+
+const {
+  href,
+  id,
+  variant = "primary",
+  size = "md",
+  block = false,
+  target,
+  rel,
+  type = "button",
+  class: className = "",
+  ...rest
+} = Astro.props;
+
+const surfaceClasses =
+  variant === "primary"
+    ? "from-primary-500 to-primary-700 group-active:from-primary-600 group-active:to-primary-800 dark:from-primary-600 dark:to-primary-800 dark:group-active:from-primary-700 dark:group-active:to-primary-900"
+    : "from-white to-zinc-100 group-active:from-zinc-100 group-active:to-zinc-200 dark:from-zinc-800 dark:to-zinc-900 dark:group-active:from-zinc-900 dark:group-active:to-zinc-950 border-[0.5px] border-zinc-300 dark:border-zinc-700/80";
+
+const textColor =
+  variant === "primary" ? "text-white" : "text-zinc-700 dark:text-zinc-200";
+
+const sizeMap = {
+  sm: { padding: "px-3 py-1.5", text: "text-xs" },
+  md: { padding: "px-4 py-2", text: "text-sm" },
+  lg: { padding: "px-5 py-2.5", text: "text-sm" },
+};
+
+const { padding, text } = sizeMap[size];
+
+const outerClasses = `group relative inline-flex items-center justify-center transition-all duration-150 ease-out active:scale-[0.98] disabled:active:scale-100 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 dark:focus-visible:ring-primary-400/50 rounded-xl ${block ? "flex w-full" : ""} ${padding} ${className}`;
+---
+
+{
+  href ? (
+    <a
+      id={id}
+      href={href}
+      target={target}
+      rel={rel ?? (target === "_blank" ? "noopener" : undefined)}
+      class={outerClasses}
+      {...rest}
+    >
+      <div
+        class={`absolute inset-0 bg-gradient-to-b bg-origin-border via-90% transition-[background-color,border-color,box-shadow,opacity] duration-150 ease-out rounded-xl shadow-[inset_0_1px_2px_rgba(255,255,255,0.35),0_3px_8px_rgba(0,0,0,0.08)] ${surfaceClasses}`}
+        aria-hidden="true"
+      />
+      <span
+        class={`relative z-10 inline-flex items-center justify-center gap-1.5 font-sans font-medium tracking-tight ${text} ${textColor}`}
+      >
+        <slot />
+      </span>
+    </a>
+  ) : (
+    <button id={id} type={type} class={outerClasses} {...rest}>
+      <div
+        class={`absolute inset-0 bg-gradient-to-b bg-origin-border via-90% transition-[background-color,border-color,box-shadow,opacity] duration-150 ease-out rounded-xl shadow-[inset_0_1px_2px_rgba(255,255,255,0.35),0_3px_8px_rgba(0,0,0,0.08)] ${surfaceClasses}`}
+        aria-hidden="true"
+      />
+      <span
+        class={`relative z-10 inline-flex items-center justify-center gap-1.5 font-sans font-medium tracking-tight ${text} ${textColor}`}
+      >
+        <slot />
+      </span>
+    </button>
+  )
+}

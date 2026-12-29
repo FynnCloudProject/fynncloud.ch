@@ -1,8 +1,84 @@
 @import "tailwindcss";
 
+@custom-variant dark {
+  &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]) *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(:has(> head > meta[name="color-scheme"][content="light"])) *) {
+      @slot;
+    }
+  }
+}
+
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-inter: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+  --font-inter: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Exact primary ramp from fynncloud-web-svelte */
+  --color-primary-50: var(--color-blue-50);
+  --color-primary-100: var(--color-blue-100);
+  --color-primary-200: var(--color-blue-200);
+  --color-primary-300: var(--color-blue-300);
+  --color-primary-400: var(--color-blue-400);
+  --color-primary-500: var(--color-blue-500);
+  --color-primary-600: var(--color-blue-600);
+  --color-primary-700: var(--color-blue-700);
+  --color-primary-800: var(--color-blue-800);
+  --color-primary-900: var(--color-blue-900);
+  --color-primary-950: var(--color-blue-950);
+
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: light dark;
+  --fc-brand-light: #2563eb;
+  --fc-brand-dark: #3b82f6;
+  --fc-bg-light: #f3f4f6;
+  --fc-bg-dark: #09090b;
+  --fc-text-light: #111827;
+  --fc-text-dark: #f4f4f5;
+  --fc-scrollbar-thumb-light: rgba(156, 163, 175, 0.4);
+  --fc-scrollbar-thumb-dark: rgba(148, 163, 184, 0.3);
+
+  --fc-accent: var(--fc-brand-light);
+  --fc-bg: var(--fc-bg-light);
+  --fc-text: var(--fc-text-light);
+  --fc-scrollbar-thumb: var(--fc-scrollbar-thumb-light);
+  --fc-scrollbar-track: transparent;
+
+  @media (prefers-color-scheme: dark) {
+    --fc-accent: var(--fc-brand-dark);
+    --fc-bg: var(--fc-bg-dark);
+    --fc-text: var(--fc-text-dark);
+    --fc-scrollbar-thumb: var(--fc-scrollbar-thumb-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --fc-accent: light-dark(var(--fc-brand-light), var(--fc-brand-dark));
+    --fc-bg: light-dark(var(--fc-bg-light), var(--fc-bg-dark));
+    --fc-text: light-dark(var(--fc-text-light), var(--fc-text-dark));
+    --fc-scrollbar-thumb: light-dark(var(--fc-scrollbar-thumb-light), var(--fc-scrollbar-thumb-dark));
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  accent-color: var(--fc-accent);
+  scrollbar-color: var(--fc-scrollbar-thumb) var(--fc-scrollbar-track);
+  scrollbar-width: thin;
+}
+
+html {
+  background-color: var(--fc-bg);
+  color: var(--fc-text);
+  scroll-padding-top: 4.5rem;
 }
 
 button,
@@ -10,6 +86,281 @@ a {
   cursor: pointer;
 }
 
-html {
-  scroll-padding-top: 5rem;
+/* Clean View Transitions Fade (matching fynncloud-web-svelte) */
+::view-transition-old(root) {
+  animation: 250ms ease-out both fc-vt-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 250ms ease-out both fc-vt-fade-in;
+  mix-blend-mode: normal;
+}
+
+@keyframes fc-vt-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes fc-vt-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Legacy scrollbar fallback for browsers without scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  * {
+    scrollbar-width: auto;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: var(--fc-scrollbar-track);
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--fc-scrollbar-thumb);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+/* Hairline 2-column grid for benchmarks */
+.fc-detail-grid-2 {
+  --fc-grid-divider: #e5e7eb;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .fc-detail-grid-2 {
+  --fc-grid-divider: rgb(255 255 255 / 0.07);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .fc-detail-grid-2 {
+    --fc-grid-divider: rgb(255 255 255 / 0.07);
+  }
+}
+
+.fc-detail-grid-2 > * + * {
+  border-top: 1px solid var(--fc-grid-divider);
+}
+
+@media (min-width: 768px) {
+  .fc-detail-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fc-detail-grid-2 > :nth-child(2) {
+    border-top-width: 0;
+  }
+
+  .fc-detail-grid-2 > :nth-child(even) {
+    border-left: 1px solid var(--fc-grid-divider);
+  }
+
+  .fc-detail-grid-2 > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Theme toggle icon visibility */
+.fc-theme-sun {
+  display: block;
+}
+.fc-theme-moon {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .fc-theme-sun {
+  display: none;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .fc-theme-moon {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .fc-theme-sun {
+    display: none;
+  }
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .fc-theme-moon {
+    display: block;
+  }
+}
+
+/* Range slider fallback for browsers without accent-color */
+@supports not (accent-color: auto) {
+  input[type="range"].fc-range {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+
+  input[type="range"].fc-range::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      var(--fc-accent) var(--progress, 16%),
+      rgba(156, 163, 175, 0.3) var(--progress, 16%)
+    );
+  }
+
+  input[type="range"].fc-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: var(--fc-accent);
+    margin-top: -5px;
+    cursor: pointer;
+  }
+}
+
+/* Expandable benchmark breakdown disclosure */
+.benchmark-details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.benchmark-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.benchmark-details > summary::before {
+  content: "";
+  inline-size: 1em;
+  block-size: 1em;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.benchmark-details[open] > summary::before {
+  rotate: 0deg;
+}
+
+.benchmark-details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.benchmark-details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .benchmark-details > summary::before {
+    transition: rotate 0.2s ease;
+  }
+
+  .benchmark-details::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Accessible responsive benchmark table */
+.benchmark-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 72vh);
+  container-type: inline-size;
+}
+
+.benchmark-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  --label-fynncloud: "FynnCloud";
+  --label-nextcloud: "Nextcloud AIO";
+  --label-relative: "Relative";
+}
+
+.benchmark-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.benchmark-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+}
+
+@container (width < 600px) {
+  .benchmark-table,
+  .benchmark-table thead,
+  .benchmark-table tbody,
+  .benchmark-table tr,
+  .benchmark-table th,
+  .benchmark-table td {
+    display: block;
+  }
+
+  .benchmark-table thead {
+    display: none;
+  }
+
+  .benchmark-table tbody tr {
+    border-block-end: 1px solid rgba(156, 163, 175, 0.2);
+    padding-block: 0.875rem;
+    padding-inline: 1.25rem;
+  }
+
+  .benchmark-table tbody th {
+    position: static;
+    background: transparent !important;
+    padding: 0 0 0.5rem 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .benchmark-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.2rem 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .benchmark-table tbody td:nth-child(2)::before {
+    content: var(--label-fynncloud) ": ";
+    opacity: 0.72;
+    font-weight: 500;
+  }
+
+  .benchmark-table tbody td:nth-child(3)::before {
+    content: var(--label-nextcloud) ": ";
+    opacity: 0.58;
+    font-weight: 500;
+  }
+
+  .benchmark-table tbody td:nth-child(4)::before {
+    content: var(--label-relative) ": ";
+    opacity: 0.58;
+    font-weight: 500;
+  }
 }
