@@ -164,7 +164,12 @@ const structuredDataJson = JSON.stringify(structuredData).replace(
   <body
     class="min-h-screen bg-gray-100 dark:bg-zinc-950 font-sans text-gray-900 dark:text-gray-100 flex flex-col selection:bg-primary-600 selection:text-white"
   >
-    <svg class="hidden" aria-hidden="true">
+    <svg
+      width="0"
+      height="0"
+      class="absolute overflow-hidden pointer-events-none"
+      aria-hidden="true"
+    >
       <defs>
         <symbol id="fc-mark" viewBox="40 68 184 112" fill="none">
           <path
@@ -211,7 +216,7 @@ const structuredDataJson = JSON.stringify(structuredData).replace(
           aria-label="FynnCloud Home"
         >
           <svg
-            viewBox="40 68 184 112"
+            viewBox="0 0 184 112"
             class="h-5 w-auto shrink-0"
             aria-hidden="true"
           >
@@ -369,7 +374,7 @@ const structuredDataJson = JSON.stringify(structuredData).replace(
               aria-label="FynnCloud Home"
             >
               <svg
-                viewBox="40 68 184 112"
+                viewBox="0 0 184 112"
                 class="h-5 w-auto shrink-0"
                 aria-hidden="true"
               >
