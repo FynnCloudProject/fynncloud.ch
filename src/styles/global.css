@@ -480,6 +480,40 @@ input[type="range"].fc-range::-moz-range-thumb {
   z-index: 2;
 }
 
+@layer components {
+  .benchmark-table tbody tr {
+    @apply hover:bg-gray-50 dark:hover:bg-neutral-800/50 transition-colors;
+  }
+
+  .benchmark-table tbody th {
+    @apply bg-white dark:bg-neutral-900 py-3 pl-5 sm:pl-6 pr-4 font-medium text-gray-800 dark:text-neutral-200 whitespace-nowrap transition-colors;
+  }
+
+  .benchmark-table tbody tr:hover th {
+    @apply bg-gray-50 dark:bg-neutral-800/50;
+  }
+
+  .benchmark-table tbody th .fc-cat {
+    @apply text-xs text-gray-500 dark:text-neutral-500 font-normal mr-2;
+  }
+
+  .benchmark-table tbody td {
+    @apply py-3 px-4 text-right tabular-nums whitespace-nowrap;
+  }
+
+  .benchmark-table tbody td:nth-child(2) {
+    @apply font-semibold text-gray-900 dark:text-white;
+  }
+
+  .benchmark-table tbody td:nth-child(3) {
+    @apply text-gray-500 dark:text-neutral-400;
+  }
+
+  .benchmark-table tbody td:nth-child(4) {
+    @apply pl-4 pr-5 sm:pr-6 font-semibold text-primary-600 dark:text-primary-400;
+  }
+}
+
 .benchmark-table tbody th {
   position: sticky;
   inset-inline-start: 0;
