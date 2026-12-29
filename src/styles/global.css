@@ -202,6 +202,55 @@ a {
   }
 }
 
+/* Custom Branding Gallery (native horizontal scroll-snap carousel) */
+.fc-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: manipulation;
+}
+
+.fc-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fc-carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+.fc-carousel-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+}
+
+.fc-carousel-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 3px;
+  touch-action: manipulation;
+}
+
+.fc-carousel-marker-dot {
+  display: block;
+  height: 6px;
+  width: 6px;
+  border-radius: 9999px;
+  background-color: rgb(156 163 175 / 0.55);
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.fc-carousel-marker[aria-current="true"] .fc-carousel-marker-dot {
+  width: 20px;
+  background-color: var(--fc-accent);
+}
+
 /* Legacy scrollbar fallback for browsers without scrollbar-color */
 @supports not (scrollbar-color: auto) {
   * {
